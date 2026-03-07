@@ -6,15 +6,14 @@
     <title>Hand Grab</title>
     <style>
         :root {
-            --blue: #3b82f6;
-            --green: #4ade80;
-            --purple: #a78bfa;
-            --cyan: #22d3ee;
-            --bg: #0c0c14;
+            --accent: #e09145;
+            --success: #5cb87a;
+            --muted: #8a8a8a;
+            --bg: #111111;
             --surface: rgba(255,255,255,0.05);
-            --surface-hover: rgba(255,255,255,0.1);
+            --surface-hover: rgba(255,255,255,0.09);
             --border: rgba(255,255,255,0.08);
-            --border-active: rgba(59,130,246,0.5);
+            --border-active: rgba(224,145,69,0.5);
             --radius: 14px;
             --radius-sm: 10px;
         }
@@ -27,8 +26,6 @@
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
             overflow: hidden;
             height: 100dvh;
-            user-select: none;
-            -webkit-user-select: none;
         }
 
         /* ===== ONBOARDING ===== */
@@ -92,7 +89,7 @@
             inset: 0;
             border-radius: 28px;
             padding: 2px;
-            background: linear-gradient(135deg, var(--blue), var(--purple));
+            background: linear-gradient(135deg, var(--accent), #c47a35);
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
@@ -101,9 +98,8 @@
         .ob-title {
             font-size: 1.6rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #fff, #a0a0c0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #f0f0f0;
+            font-weight: 700;
             text-align: center;
         }
 
@@ -115,27 +111,11 @@
             line-height: 1.5;
         }
 
-        .ob-anim {
-            animation: obFloat 2s ease-in-out infinite;
-        }
-
-        @keyframes obFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
+        .ob-anim { animation: obFloat 2s ease-in-out infinite; }
+        @keyframes obFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
         .ob-grab-anim { animation: obGrab 1.5s ease-in-out infinite; }
-        @keyframes obGrab {
-            0%, 100% { transform: scale(1); }
-            40% { transform: scale(0.85); }
-            60% { transform: scale(0.85); }
-        }
-
-        .ob-swipe-anim { animation: obSwipe 2s ease-in-out infinite; }
-        @keyframes obSwipe {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(30px); }
-        }
+        @keyframes obGrab { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.85); } 60% { transform: scale(0.85); } }
 
         .ob-dots {
             position: absolute;
@@ -152,8 +132,8 @@
         }
 
         .ob-dot.active {
-            background: var(--blue);
-            box-shadow: 0 0 8px var(--blue);
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(224,145,69,0.4);
             width: 24px;
             border-radius: 4px;
         }
@@ -164,7 +144,7 @@
             padding: 14px 40px;
             border-radius: 14px;
             border: none;
-            background: linear-gradient(135deg, var(--blue), #6366f1);
+            background: var(--accent);
             color: white;
             font-size: 1rem;
             font-weight: 600;
@@ -172,7 +152,7 @@
             transition: all 0.25s;
         }
 
-        .ob-next:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(59,130,246,0.3); }
+        .ob-next:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(224,145,69,0.25); }
         .ob-next:active { transform: scale(0.97); }
 
         /* ===== APP LAYOUT ===== */
@@ -201,9 +181,25 @@
         .app-title {
             font-size: 0.95rem;
             font-weight: 600;
-            background: linear-gradient(135deg, var(--green), var(--blue), var(--purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #e0e0e0;
+        }
+
+        .clipboard-status {
+            font-size: 0.72rem;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: var(--surface);
+            white-space: nowrap;
+            overflow: hidden;
+            max-width: 180px;
+            text-overflow: ellipsis;
+            transition: all 0.3s;
+        }
+
+        .clipboard-status.has-content {
+            color: var(--accent);
+            border: 1px solid rgba(224,145,69,0.2);
         }
 
         .view-toggle {
@@ -218,25 +214,7 @@
         }
 
         .view-toggle:hover { background: var(--surface-hover); color: #fff; }
-        .view-toggle.active { border-color: var(--border-active); color: var(--blue); }
-
-        .clipboard-status {
-            font-size: 0.72rem;
-            color: #666;
-            padding: 4px 10px;
-            border-radius: 6px;
-            background: var(--surface);
-            white-space: nowrap;
-            overflow: hidden;
-            max-width: 160px;
-            text-overflow: ellipsis;
-            transition: all 0.3s;
-        }
-
-        .clipboard-status.has-content {
-            color: var(--blue);
-            border: 1px solid rgba(59,130,246,0.2);
-        }
+        .view-toggle.active { border-color: var(--border-active); color: var(--accent); }
 
         /* ===== MAIN AREA ===== */
         .app-body {
@@ -249,29 +227,24 @@
         /* ===== CAMERA VIEW ===== */
         .camera-view {
             position: absolute;
-            inset: 0;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            z-index: 60;
             transition: all 0.4s;
+            overflow: hidden;
         }
 
         .camera-view.pip {
-            inset: auto;
             top: 8px;
             right: 8px;
             width: 140px;
             height: 105px;
             border-radius: 12px;
-            overflow: hidden;
             border: 1px solid var(--border);
             box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-            z-index: 60;
         }
 
-        .camera-view.pip video, .camera-view.pip canvas {
-            border-radius: 12px;
+        .camera-view.full {
+            inset: 0;
+            border-radius: 0;
         }
 
         .camera-view video, .camera-view canvas {
@@ -289,18 +262,17 @@
         .desktop {
             position: absolute;
             inset: 0;
-            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+            background: #141414;
             overflow: hidden;
         }
 
         .desktop-wallpaper {
             position: absolute;
             inset: 0;
-            opacity: 0.3;
+            opacity: 0.25;
             background:
-                radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.1) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 80%, rgba(6,182,212,0.1) 0%, transparent 50%);
+                radial-gradient(ellipse at 20% 40%, rgba(224,145,69,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 70%, rgba(92,184,122,0.06) 0%, transparent 50%);
         }
 
         .pages-container {
@@ -330,11 +302,10 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            user-select: none;
         }
 
-        .page-title .page-icon {
-            font-size: 1.2rem;
-        }
+        .page-title .page-icon { font-size: 1.2rem; }
 
         /* ===== ITEMS ===== */
         .item {
@@ -348,24 +319,21 @@
             backdrop-filter: blur(8px);
         }
 
-        .item:hover, .item.hovered {
+        .item:hover {
             background: var(--surface-hover);
             border-color: rgba(255,255,255,0.15);
-            transform: translateY(-1px);
         }
 
         .item.selected {
             border-color: var(--border-active);
-            box-shadow: 0 0 20px rgba(59,130,246,0.15), inset 0 0 20px rgba(59,130,246,0.05);
+            box-shadow: 0 0 15px rgba(224,145,69,0.1), inset 0 0 15px rgba(224,145,69,0.03);
         }
 
-        .item.copied {
-            animation: itemCopied 0.5s ease;
-        }
+        .item.copied { animation: itemCopied 0.5s ease; }
 
         @keyframes itemCopied {
             0% { transform: scale(1); }
-            30% { transform: scale(0.95); box-shadow: 0 0 30px rgba(59,130,246,0.4); }
+            30% { transform: scale(0.95); box-shadow: 0 0 20px rgba(224,145,69,0.3); }
             100% { transform: scale(1); }
         }
 
@@ -376,16 +344,21 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            user-select: none;
         }
 
-        .item-preview {
+        .item-body {
+            font-size: 0.82rem;
+            color: #bbb;
+            line-height: 1.5;
+            user-select: text;
+            -webkit-user-select: text;
+            cursor: text;
+        }
+
+        .item-body.mono {
+            font-family: 'SF Mono', 'Fira Code', monospace;
             font-size: 0.78rem;
-            color: #888;
-            line-height: 1.4;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
         }
 
         .item-meta {
@@ -411,24 +384,21 @@
             transition: all 0.25s;
         }
 
-        .image-item:hover, .image-item.hovered {
+        .image-item:hover {
             border-color: rgba(255,255,255,0.2);
             transform: scale(1.02);
         }
 
         .image-item.selected {
             border-color: var(--border-active);
-            box-shadow: 0 0 20px rgba(59,130,246,0.2);
+            box-shadow: 0 0 15px rgba(224,145,69,0.15);
         }
 
-        .image-item.copied {
-            animation: itemCopied 0.5s ease;
-        }
+        .image-item.copied { animation: itemCopied 0.5s ease; }
 
         .image-item .img-bg {
             position: absolute;
             inset: 0;
-            border-radius: var(--radius-sm);
         }
 
         .image-item .img-label {
@@ -438,7 +408,7 @@
             font-size: 0.68rem;
             color: white;
             background: linear-gradient(transparent, rgba(0,0,0,0.7));
-            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+            user-select: none;
         }
 
         /* File items */
@@ -454,22 +424,22 @@
             transition: all 0.25s;
         }
 
-        .file-item:hover, .file-item.hovered {
+        .file-item:hover {
             background: var(--surface-hover);
             border-color: rgba(255,255,255,0.15);
         }
 
         .file-item.selected {
             border-color: var(--border-active);
-            box-shadow: 0 0 15px rgba(59,130,246,0.15);
+            box-shadow: 0 0 12px rgba(224,145,69,0.12);
         }
 
         .file-item.copied { animation: itemCopied 0.5s ease; }
 
-        .file-icon { font-size: 1.5rem; }
+        .file-icon { font-size: 1.5rem; user-select: none; }
         .file-info { flex: 1; }
-        .file-name { font-size: 0.82rem; font-weight: 500; }
-        .file-size { font-size: 0.7rem; color: #666; margin-top: 2px; }
+        .file-name { font-size: 0.82rem; font-weight: 500; user-select: none; }
+        .file-size { font-size: 0.7rem; color: #666; margin-top: 2px; user-select: none; }
 
         /* ===== PASTE ZONE ===== */
         .paste-zone {
@@ -487,27 +457,17 @@
             margin-top: auto;
         }
 
-        .paste-zone.hovered {
-            border-color: var(--green);
-            background: rgba(74,222,128,0.05);
-            box-shadow: inset 0 0 30px rgba(74,222,128,0.05);
-        }
-
         .paste-zone .paste-label {
             font-size: 0.8rem;
             color: #555;
-            transition: color 0.3s;
+            user-select: none;
         }
-
-        .paste-zone.hovered .paste-label { color: var(--green); }
 
         .paste-zone .paste-icon {
             font-size: 1.3rem;
             opacity: 0.4;
-            transition: opacity 0.3s;
+            user-select: none;
         }
-
-        .paste-zone.hovered .paste-icon { opacity: 0.8; }
 
         .paste-zone .pasted-content {
             width: 100%;
@@ -531,7 +491,7 @@
 
         .pasted-item .pasted-label {
             font-size: 0.65rem;
-            color: var(--green);
+            color: var(--success);
             margin-bottom: 4px;
             font-weight: 600;
             text-transform: uppercase;
@@ -570,6 +530,7 @@
             backdrop-filter: blur(20px);
             border-top: 1px solid var(--border);
             z-index: 40;
+            user-select: none;
         }
 
         .page-dot {
@@ -581,8 +542,8 @@
         }
 
         .page-dot.active {
-            background: var(--blue);
-            box-shadow: 0 0 8px var(--blue);
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(224,145,69,0.4);
             width: 24px;
             border-radius: 4px;
         }
@@ -594,55 +555,74 @@
             right: 16px;
         }
 
-        /* ===== HAND CURSOR ===== */
-        .hand-cursor {
-            position: absolute;
-            width: 28px; height: 28px;
-            border-radius: 50%;
-            border: 2px solid var(--blue);
+        /* ===== GESTURE INDICATOR ===== */
+        .gesture-flash {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 200;
             pointer-events: none;
-            z-index: 55;
             opacity: 0;
-            transition: opacity 0.2s, width 0.2s, height 0.2s, border-color 0.2s, box-shadow 0.2s;
-            transform: translate(-50%, -50%);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
         }
 
-        .hand-cursor.visible { opacity: 1; }
-
-        .hand-cursor.grabbing {
-            width: 20px; height: 20px;
-            border-color: var(--purple);
-            background: rgba(167,139,250,0.2);
-            box-shadow: 0 0 15px rgba(167,139,250,0.3);
-        }
-
-        .hand-cursor.releasing {
-            width: 36px; height: 36px;
-            border-color: var(--green);
-            box-shadow: 0 0 15px rgba(74,222,128,0.3);
-        }
-
-        /* ===== FLOATING COPY PREVIEW ===== */
-        .copy-float {
-            position: absolute;
-            pointer-events: none;
-            z-index: 56;
-            padding: 6px 12px;
-            border-radius: 8px;
-            background: rgba(59,130,246,0.2);
-            border: 1px solid rgba(59,130,246,0.4);
-            font-size: 0.7rem;
-            color: var(--blue);
-            white-space: nowrap;
-            opacity: 0;
-            transition: opacity 0.3s, transform 0.3s;
-            transform: translate(-50%, -120%) scale(0.8);
-            backdrop-filter: blur(8px);
-        }
-
-        .copy-float.visible {
+        .gesture-flash.show {
             opacity: 1;
-            transform: translate(-50%, -120%) scale(1);
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .gesture-flash .flash-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            backdrop-filter: blur(20px);
+        }
+
+        .gesture-flash .flash-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 16px;
+            border-radius: 8px;
+            backdrop-filter: blur(20px);
+        }
+
+        .gesture-flash.copy-flash .flash-icon {
+            background: rgba(224,145,69,0.15);
+            border: 1px solid rgba(224,145,69,0.35);
+        }
+
+        .gesture-flash.copy-flash .flash-label {
+            background: rgba(224,145,69,0.15);
+            color: var(--accent);
+        }
+
+        .gesture-flash.paste-flash .flash-icon {
+            background: rgba(92,184,122,0.15);
+            border: 1px solid rgba(92,184,122,0.35);
+        }
+
+        .gesture-flash.paste-flash .flash-label {
+            background: rgba(92,184,122,0.15);
+            color: var(--success);
+        }
+
+        .gesture-flash.nothing-flash .flash-icon {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .gesture-flash.nothing-flash .flash-label {
+            background: rgba(255,255,255,0.08);
+            color: #888;
         }
 
         /* ===== STATUS BAR ===== */
@@ -655,6 +635,7 @@
             background: rgba(15,15,25,0.95);
             border-top: 1px solid var(--border);
             z-index: 50;
+            user-select: none;
         }
 
         .status-dot {
@@ -664,7 +645,7 @@
             transition: all 0.3s;
         }
 
-        .status-dot.active { background: var(--green); box-shadow: 0 0 6px var(--green); }
+        .status-dot.active { background: var(--success); box-shadow: 0 0 6px rgba(92,184,122,0.4); }
 
         .status-label {
             font-size: 0.75rem;
@@ -685,8 +666,8 @@
         }
 
         .gesture-badge.idle { background: var(--surface); color: #666; }
-        .gesture-badge.copy { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
-        .gesture-badge.paste { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+        .gesture-badge.open { background: rgba(92,184,122,0.1); color: var(--success); }
+        .gesture-badge.closed { background: rgba(224,145,69,0.12); color: var(--accent); border: 1px solid rgba(224,145,69,0.25); }
 
         /* ===== TOAST ===== */
         .toast {
@@ -704,15 +685,16 @@
             transition: all 0.3s;
             backdrop-filter: blur(12px);
             white-space: nowrap;
+            user-select: none;
         }
 
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         /* ===== TAP OVERLAY (clipboard fallback) ===== */
         .tap-overlay {
-            position: absolute;
+            position: fixed;
             inset: 0;
-            z-index: 100;
+            z-index: 300;
             display: none;
             align-items: center;
             justify-content: center;
@@ -728,9 +710,9 @@
             border-radius: 16px;
             font-size: 1rem;
             font-weight: 600;
-            background: rgba(59,130,246,0.25);
-            border: 2px solid rgba(59,130,246,0.5);
-            color: var(--blue);
+            background: rgba(224,145,69,0.2);
+            border: 2px solid rgba(224,145,69,0.4);
+            color: var(--accent);
             animation: tapPulse 1s ease-in-out infinite;
         }
 
@@ -739,12 +721,10 @@
             50% { transform: scale(1.04); }
         }
 
-        /* ===== PARTICLES ===== */
-        .particles {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 57;
+        /* Selection highlight override */
+        ::selection {
+            background: rgba(224,145,69,0.3);
+            color: #fff;
         }
 
         @media (max-width: 500px) {
@@ -760,27 +740,22 @@
     <div class="onboarding-step active" data-step="0">
         <div class="ob-icon ob-anim" style="background: rgba(59,130,246,0.1);">&#128075;</div>
         <div class="ob-title">Hand Grab</div>
-        <div class="ob-desc">Control your screen with hand gestures. Copy and paste across Apple devices like telekinesis.</div>
+        <div class="ob-desc">Copy and paste with hand gestures instead of keyboard shortcuts. Works across Apple devices like telekinesis.</div>
     </div>
     <div class="onboarding-step" data-step="1">
-        <div class="ob-icon ob-anim" style="background: rgba(74,222,128,0.1);">&#9995;</div>
-        <div class="ob-title">Point to Select</div>
-        <div class="ob-desc">Move your hand to hover over items on the virtual desktop. Items highlight when your hand is over them.</div>
+        <div class="ob-icon ob-anim" style="background: rgba(92,184,122,0.08);">&#128433;</div>
+        <div class="ob-title">Select with Mouse</div>
+        <div class="ob-desc">Click items or highlight text with your normal mouse or trackpad. Select whatever you want to copy.</div>
     </div>
     <div class="onboarding-step" data-step="2">
-        <div class="ob-icon ob-grab-anim" style="background: rgba(139,92,246,0.1);">&#9994;</div>
+        <div class="ob-icon ob-grab-anim" style="background: rgba(200,130,60,0.08);">&#9994;</div>
         <div class="ob-title">Grab to Copy</div>
-        <div class="ob-desc">Close your fist to copy the selected item. It goes to your clipboard and syncs across devices via Handoff.</div>
+        <div class="ob-desc">Instead of Ctrl+C, just close your fist in front of the camera. The selected content gets copied instantly.</div>
     </div>
     <div class="onboarding-step" data-step="3">
         <div class="ob-icon ob-anim" style="background: rgba(34,211,238,0.1);">&#128400;</div>
         <div class="ob-title">Release to Paste</div>
-        <div class="ob-desc">Open your fist over the drop zone to paste. Works on the same device or across Apple devices.</div>
-    </div>
-    <div class="onboarding-step" data-step="4">
-        <div class="ob-icon ob-swipe-anim" style="background: rgba(251,146,60,0.1);">&#128072;</div>
-        <div class="ob-title">Swipe to Navigate</div>
-        <div class="ob-desc">Sweep your open hand left or right to move between desktop pages with different content.</div>
+        <div class="ob-desc">Open your fist to paste. Works on the same page or on another Apple device via Universal Clipboard.</div>
     </div>
     <div class="ob-dots" id="obDots"></div>
     <button class="ob-next" id="obNext">Next</button>
@@ -795,7 +770,6 @@
     </div>
 
     <div class="app-body" id="appBody">
-        <!-- Demo Desktop -->
         <div class="desktop" id="desktop">
             <div class="desktop-wallpaper"></div>
             <div class="pages-container" id="pagesContainer"></div>
@@ -807,21 +781,21 @@
             </div>
         </div>
 
-        <!-- Camera View (starts as PIP) -->
         <div class="camera-view pip" id="cameraView">
             <video id="video" autoplay playsinline></video>
             <canvas id="camCanvas"></canvas>
         </div>
+    </div>
 
-        <!-- Hand cursor -->
-        <div class="hand-cursor" id="handCursor"></div>
-        <div class="copy-float" id="copyFloat"></div>
-        <div class="particles" id="particles"></div>
+    <!-- Gesture flash indicator -->
+    <div class="gesture-flash" id="gestureFlash">
+        <div class="flash-icon" id="flashIcon"></div>
+        <div class="flash-label" id="flashLabel"></div>
+    </div>
 
-        <!-- Tap overlay for clipboard fallback -->
-        <div class="tap-overlay" id="tapOverlay">
-            <div class="tap-label" id="tapLabel">Tap to Copy</div>
-        </div>
+    <!-- Tap overlay for clipboard fallback -->
+    <div class="tap-overlay" id="tapOverlay">
+        <div class="tap-label" id="tapLabel">Tap to Copy</div>
     </div>
 
     <div class="status-bar">
@@ -841,9 +815,9 @@
         {
             title: 'Notes', icon: '&#128221;',
             items: [
-                { id: 'n1', type: 'text', title: 'Meeting Notes', preview: 'Discussed Q3 roadmap with the team. Key decisions: migrate to new API, redesign dashboard, launch beta by September.', color: '#fef3c7' },
-                { id: 'n2', type: 'text', title: 'Shopping List', preview: 'Milk, eggs, sourdough bread, avocados, greek yogurt, chicken breast, olive oil, lemons.', color: '#dbeafe' },
-                { id: 'n3', type: 'text', title: 'Code Snippet', preview: 'const result = await fetch(url);\nconst data = await result.json();', color: '#1a1a2e', textColor: '#4ade80', mono: true },
+                { id: 'n1', type: 'text', title: 'Meeting Notes', body: 'Discussed Q3 roadmap with the team. Key decisions: migrate to the new API by August, redesign the dashboard for mobile-first, and launch the beta programme by end of September. Sarah will lead the API migration, Tom owns the design sprint.', color: '#fef3c7' },
+                { id: 'n2', type: 'text', title: 'Shopping List', body: 'Milk, eggs, sourdough bread, avocados, greek yogurt, chicken breast, olive oil, lemons, parmesan, fresh basil, cherry tomatoes, garlic.', color: '#dbeafe' },
+                { id: 'n3', type: 'text', title: 'Code Snippet', body: 'const result = await fetch(apiUrl);\nconst data = await result.json();\nsetState(data.items.filter(x => x.active));', color: '#1a1a2e', textColor: '#8cc68c', mono: true },
             ]
         },
         {
@@ -851,7 +825,7 @@
             items: [
                 { id: 'p1', type: 'image', title: 'Sunset.jpg', gradient: 'linear-gradient(135deg, #f97316, #ec4899)' },
                 { id: 'p2', type: 'image', title: 'Mountains.png', gradient: 'linear-gradient(135deg, #22c55e, #06b6d4)' },
-                { id: 'p3', type: 'image', title: 'City.jpg', gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
+                { id: 'p3', type: 'image', title: 'City.jpg', gradient: 'linear-gradient(135deg, #475569, #1e293b)' },
                 { id: 'p4', type: 'image', title: 'Ocean.png', gradient: 'linear-gradient(135deg, #0ea5e9, #2dd4bf)' },
                 { id: 'p5', type: 'image', title: 'Forest.jpg', gradient: 'linear-gradient(135deg, #16a34a, #065f46)' },
                 { id: 'p6', type: 'image', title: 'Desert.png', gradient: 'linear-gradient(135deg, #d97706, #dc2626)' },
@@ -879,20 +853,17 @@
     let confirmedGesture = 'none';
     let selectedItemId = null;
     let copiedItem = null;
-    let hoveredEl = null;
-    let cameraMode = false; // false = PIP, true = full
+    let copiedText = null; // for highlighted text
+    let cameraMode = false;
     let clipboardPermGranted = false;
     let pendingAction = null;
-    let palmHistory = [];
-    let swipeCooldown = false;
+    let flashTimer = null;
 
     // DOM
     const video = document.getElementById('video');
     const camCanvas = document.getElementById('camCanvas');
     const camCtx = camCanvas.getContext('2d');
     const pagesContainer = document.getElementById('pagesContainer');
-    const handCursor = document.getElementById('handCursor');
-    const copyFloat = document.getElementById('copyFloat');
     const toastEl = document.getElementById('toast');
     const gestureBadge = document.getElementById('gestureBadge');
     const statusDot = document.getElementById('statusDot');
@@ -904,10 +875,13 @@
     const tapOverlay = document.getElementById('tapOverlay');
     const tapLabel = document.getElementById('tapLabel');
     const appBody = document.getElementById('appBody');
+    const gestureFlash = document.getElementById('gestureFlash');
+    const flashIcon = document.getElementById('flashIcon');
+    const flashLabel = document.getElementById('flashLabel');
 
     // ===== ONBOARDING =====
     let obStep = 0;
-    const OB_STEPS = 5;
+    const OB_STEPS = 4;
     const obDotsEl = document.getElementById('obDots');
     const obNext = document.getElementById('obNext');
 
@@ -984,11 +958,11 @@
                     const el = document.createElement('div');
                     el.className = 'item';
                     el.dataset.itemId = item.id;
-                    const style = item.mono ? 'font-family:monospace;' : '';
-                    const tc = item.textColor || '#888';
+                    const bodyClass = 'item-body' + (item.mono ? ' mono' : '');
+                    const tc = item.textColor || '#bbb';
                     el.innerHTML = `
                         <div class="item-title"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${item.color}"></span>${item.title}</div>
-                        <div class="item-preview" style="color:${tc};${style}">${item.preview}</div>`;
+                        <div class="${bodyClass}" style="color:${tc}">${item.body}</div>`;
                     page.appendChild(el);
                 });
             }
@@ -997,7 +971,7 @@
             const pz = document.createElement('div');
             pz.className = 'paste-zone';
             pz.dataset.pasteZone = pi;
-            pz.innerHTML = `<div class="paste-icon">&#128203;</div><div class="paste-label">Open hand here to paste</div>`;
+            pz.innerHTML = `<div class="paste-icon">&#128203;</div><div class="paste-label">Paste zone — open your fist here</div>`;
             page.appendChild(pz);
 
             pagesContainer.appendChild(page);
@@ -1013,7 +987,6 @@
         });
     }
 
-    // Click on page dots
     document.querySelectorAll('.page-dot').forEach(d => {
         d.addEventListener('click', () => setPage(parseInt(d.dataset.page)));
     });
@@ -1021,7 +994,7 @@
     // ===== VIEW TOGGLE =====
     viewToggle.addEventListener('click', () => {
         cameraMode = !cameraMode;
-        cameraView.classList.toggle('pip', !cameraMode);
+        cameraView.className = 'camera-view ' + (cameraMode ? 'full' : 'pip');
         viewToggle.classList.toggle('active', cameraMode);
         viewToggle.textContent = cameraMode ? 'Demo View' : 'Camera View';
     });
@@ -1035,21 +1008,15 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
-    // ===== PARTICLES =====
-    function spawnParticles(x, y, color) {
-        const container = document.getElementById('particles');
-        for (let i = 0; i < 10; i++) {
-            const p = document.createElement('div');
-            const angle = (Math.PI * 2 * i) / 10;
-            const dist = 30 + Math.random() * 50;
-            p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:5px;height:5px;border-radius:50%;background:${color};box-shadow:0 0 6px ${color};transition:all 0.5s cubic-bezier(0.25,0.46,0.45,0.94);opacity:1;`;
-            container.appendChild(p);
-            requestAnimationFrame(() => {
-                p.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`;
-                p.style.opacity = '0';
-            });
-            setTimeout(() => p.remove(), 600);
-        }
+    // ===== GESTURE FLASH (big center indicator) =====
+    function showFlash(type, icon, label) {
+        clearTimeout(flashTimer);
+        gestureFlash.className = 'gesture-flash ' + type + ' show';
+        flashIcon.textContent = icon;
+        flashLabel.textContent = label;
+        flashTimer = setTimeout(() => {
+            gestureFlash.classList.remove('show');
+        }, 800);
     }
 
     // ===== FIND ITEM DATA =====
@@ -1061,79 +1028,124 @@
         return null;
     }
 
-    // ===== COPY / PASTE =====
-    function doCopy(itemId, screenX, screenY) {
-        const item = findItemData(itemId);
-        if (!item) return;
-
-        copiedItem = item;
-        selectedItemId = itemId;
-
-        // Visual feedback
-        const el = document.querySelector(`[data-item-id="${itemId}"]`);
-        if (el) {
-            el.classList.add('copied');
-            setTimeout(() => el.classList.remove('copied'), 500);
+    // ===== GET WHAT'S SELECTED =====
+    function getSelection() {
+        // 1. Check for highlighted text
+        const sel = window.getSelection();
+        const highlightedText = sel ? sel.toString().trim() : '';
+        if (highlightedText.length > 0) {
+            return { type: 'highlighted-text', text: highlightedText };
         }
 
-        gestureBadge.className = 'gesture-badge copy';
-        gestureBadge.textContent = 'Copied!';
-        clipboardStatus.textContent = `Copied: ${item.title}`;
-        clipboardStatus.classList.add('has-content');
-
-        copyFloat.textContent = item.title;
-        copyFloat.style.left = screenX + 'px';
-        copyFloat.style.top = screenY + 'px';
-        copyFloat.classList.add('visible');
-        setTimeout(() => copyFloat.classList.remove('visible'), 1500);
-
-        spawnParticles(screenX, screenY, 'rgba(59,130,246,0.8)');
-        showToast(`Copied: ${item.title}`);
-
-        // Try writing to system clipboard for cross-device
-        tryClipboardWrite(item, screenX, screenY);
-    }
-
-    async function tryClipboardWrite(item, x, y) {
-        try {
-            let clipData;
-            if (item.type === 'text') {
-                clipData = new ClipboardItem({ 'text/plain': new Blob([item.preview], { type: 'text/plain' }) });
-            } else {
-                clipData = new ClipboardItem({ 'text/plain': new Blob([`[${item.type}] ${item.title}`], { type: 'text/plain' }) });
-            }
-            await navigator.clipboard.write([clipData]);
-            clipboardPermGranted = true;
-        } catch (e) {
-            // Safari needs user gesture — show tap overlay
-            pendingAction = { type: 'copy', item, x, y };
-            tapOverlay.classList.add('show');
-            tapLabel.textContent = 'Tap to confirm copy';
+        // 2. Check for clicked/selected item
+        if (selectedItemId) {
+            const item = findItemData(selectedItemId);
+            if (item) return { type: 'item', item };
         }
+
+        return null;
     }
 
-    function doPaste(pasteZoneEl, screenX, screenY) {
-        if (!copiedItem) {
-            showToast('Nothing copied yet — grab an item first');
+    // ===== COPY =====
+    function doCopy() {
+        const selection = getSelection();
+
+        if (!selection) {
+            showFlash('nothing-flash', '?', 'Select something first');
+            gestureBadge.className = 'gesture-badge idle';
+            gestureBadge.textContent = 'Nothing selected';
             return;
         }
 
-        const item = copiedItem;
+        if (selection.type === 'highlighted-text') {
+            copiedText = selection.text;
+            copiedItem = null;
+
+            // Animate the parent item if there is one
+            const selNode = window.getSelection().anchorNode;
+            const parentItem = selNode?.parentElement?.closest('[data-item-id]');
+            if (parentItem) {
+                parentItem.classList.add('copied');
+                setTimeout(() => parentItem.classList.remove('copied'), 500);
+            }
+
+            const preview = copiedText.length > 30 ? copiedText.slice(0, 30) + '...' : copiedText;
+            clipboardStatus.textContent = `Copied: "${preview}"`;
+            clipboardStatus.classList.add('has-content');
+            showFlash('copy-flash', '\u270A', 'Copied text!');
+            showToast(`Copied: "${preview}"`);
+
+            tryClipboardWrite(copiedText);
+        } else {
+            const item = selection.item;
+            copiedItem = item;
+            copiedText = null;
+
+            const el = document.querySelector(`[data-item-id="${item.id}"]`);
+            if (el) {
+                el.classList.add('copied');
+                setTimeout(() => el.classList.remove('copied'), 500);
+            }
+
+            clipboardStatus.textContent = `Copied: ${item.title}`;
+            clipboardStatus.classList.add('has-content');
+            showFlash('copy-flash', '\u270A', `Copied: ${item.title}`);
+            showToast(`Copied: ${item.title}`);
+
+            const text = item.type === 'text' ? item.body : `[${item.type}] ${item.title}`;
+            tryClipboardWrite(text);
+        }
+
+        gestureBadge.className = 'gesture-badge closed';
+        gestureBadge.textContent = 'Copied!';
+    }
+
+    async function tryClipboardWrite(text) {
+        try {
+            const blob = new Blob([text], { type: 'text/plain' });
+            await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+            clipboardPermGranted = true;
+        } catch (e) {
+            pendingAction = { text };
+            tapOverlay.classList.add('show');
+            tapLabel.textContent = 'Tap to confirm copy to clipboard';
+        }
+    }
+
+    // ===== PASTE =====
+    function doPaste() {
+        if (!copiedItem && !copiedText) {
+            showFlash('nothing-flash', '?', 'Nothing to paste');
+            gestureBadge.className = 'gesture-badge idle';
+            gestureBadge.textContent = 'Clipboard empty';
+            return;
+        }
+
+        // Find the paste zone on the current page
+        const pasteZoneEl = document.querySelector(`[data-paste-zone="${currentPage}"]`);
+        if (!pasteZoneEl) return;
+
         let html = '';
 
-        if (item.type === 'text') {
-            html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-text">${item.preview}</div></div>`;
-        } else if (item.type === 'image') {
-            html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-image" style="background:${item.gradient};"></div><div class="pasted-text" style="margin-top:4px;font-size:0.7rem;">${item.title}</div></div>`;
-        } else if (item.type === 'file') {
-            html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-file">${item.icon} <span>${item.title}</span> <span style="color:#666;font-size:0.7rem;">${item.size}</span></div></div>`;
+        if (copiedText) {
+            html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-text">${escapeHtml(copiedText)}</div></div>`;
+            showFlash('paste-flash', '\u270B', 'Pasted text!');
+        } else if (copiedItem) {
+            const item = copiedItem;
+            if (item.type === 'text') {
+                html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-text">${escapeHtml(item.body)}</div></div>`;
+            } else if (item.type === 'image') {
+                html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-image" style="background:${item.gradient};"></div><div class="pasted-text" style="margin-top:4px;font-size:0.7rem;">${item.title}</div></div>`;
+            } else if (item.type === 'file') {
+                html = `<div class="pasted-item"><div class="pasted-label">Pasted</div><div class="pasted-file">${item.icon} <span>${item.title}</span> <span style="color:#666;font-size:0.7rem;">${item.size}</span></div></div>`;
+            }
+            showFlash('paste-flash', '\u270B', `Pasted: ${item.title}`);
         }
 
         const content = document.createElement('div');
         content.className = 'pasted-content';
         content.innerHTML = html;
 
-        // Clear previous paste and add new
         const existing = pasteZoneEl.querySelector('.pasted-content');
         if (existing) existing.remove();
         const label = pasteZoneEl.querySelector('.paste-label');
@@ -1142,60 +1154,51 @@
         if (icon) icon.style.display = 'none';
         pasteZoneEl.appendChild(content);
 
-        gestureBadge.className = 'gesture-badge paste';
+        gestureBadge.className = 'gesture-badge open';
         gestureBadge.textContent = 'Pasted!';
-        spawnParticles(screenX, screenY, 'rgba(74,222,128,0.8)');
-        showToast(`Pasted: ${item.title}`);
+        showToast('Pasted to drop zone');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
     }
 
     // Tap overlay handler
     tapOverlay.addEventListener('click', async () => {
         if (!pendingAction) return;
-        const { type, item, x, y } = pendingAction;
         tapOverlay.classList.remove('show');
-        pendingAction = null;
-
-        if (type === 'copy') {
-            try {
-                const blob = new Blob([item.type === 'text' ? item.preview : `[${item.type}] ${item.title}`], { type: 'text/plain' });
-                await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
-            } catch (e) {
-                console.warn('Clipboard write failed:', e);
-            }
+        try {
+            const blob = new Blob([pendingAction.text], { type: 'text/plain' });
+            await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+        } catch (e) {
+            console.warn('Clipboard write failed:', e);
         }
+        pendingAction = null;
     });
 
-    // ===== TOUCH/CLICK FALLBACK =====
-    // Allow selecting items and paste zones by touch/click too
+    // ===== ITEM CLICK SELECTION =====
     document.addEventListener('click', (e) => {
         const itemEl = e.target.closest('[data-item-id]');
         if (itemEl) {
-            const id = itemEl.dataset.itemId;
-            // Select it
             document.querySelectorAll('[data-item-id]').forEach(el => el.classList.remove('selected'));
             itemEl.classList.add('selected');
-            selectedItemId = id;
-            const item = findItemData(id);
-            if (item) {
-                clipboardStatus.textContent = `Selected: ${item.title}`;
-            }
+            selectedItemId = itemEl.dataset.itemId;
             return;
         }
-
+        // Click on paste zone manually pastes
         const pasteEl = e.target.closest('[data-paste-zone]');
-        if (pasteEl && copiedItem) {
-            const rect = pasteEl.getBoundingClientRect();
-            doPaste(pasteEl, rect.left + rect.width / 2, rect.top + rect.height / 2);
-            return;
+        if (pasteEl && (copiedItem || copiedText)) {
+            doPaste();
         }
     });
 
-    // Double-click to copy
-    document.addEventListener('dblclick', (e) => {
-        const itemEl = e.target.closest('[data-item-id]');
-        if (itemEl) {
-            const rect = itemEl.getBoundingClientRect();
-            doCopy(itemEl.dataset.itemId, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    // Deselect when clicking empty space
+    document.addEventListener('mousedown', (e) => {
+        if (!e.target.closest('[data-item-id]') && !e.target.closest('.app-header') && !e.target.closest('.status-bar') && !e.target.closest('.taskbar') && !e.target.closest('[data-paste-zone]')) {
+            document.querySelectorAll('[data-item-id]').forEach(el => el.classList.remove('selected'));
+            selectedItemId = null;
         }
     });
 
@@ -1231,65 +1234,24 @@
         return 'partial';
     }
 
-    function getPalmCenter(lm) {
-        let x = 0, y = 0;
-        for (const i of [0, 5, 9, 13, 17]) { x += lm[i].x; y += lm[i].y; }
-        return { x: x / 5, y: y / 5 };
-    }
-
-    function getFingerTip(lm) {
-        return { x: lm[8].x, y: lm[8].y };
-    }
-
     function drawHandSkeleton(landmarks) {
         const w = camCanvas.width, h = camCanvas.height;
         const conns = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
         const isGrabbed = confirmedGesture === 'closed';
         camCtx.lineWidth = 2;
-        camCtx.strokeStyle = isGrabbed ? 'rgba(59,130,246,0.8)' : 'rgba(74,222,128,0.8)';
+        camCtx.strokeStyle = isGrabbed ? 'rgba(224,145,69,0.8)' : 'rgba(92,184,122,0.8)';
         for (const [a, b] of conns) {
             camCtx.beginPath();
             camCtx.moveTo(landmarks[a].x * w, landmarks[a].y * h);
             camCtx.lineTo(landmarks[b].x * w, landmarks[b].y * h);
             camCtx.stroke();
         }
-        camCtx.fillStyle = isGrabbed ? '#3b82f6' : '#4ade80';
+        camCtx.fillStyle = isGrabbed ? '#e09145' : '#5cb87a';
         for (const lm of landmarks) {
             camCtx.beginPath();
             camCtx.arc(lm.x * w, lm.y * h, 3, 0, Math.PI * 2);
             camCtx.fill();
         }
-    }
-
-    // ===== SWIPE DETECTION =====
-    function detectSwipe(palmX) {
-        palmHistory.push({ x: palmX, t: performance.now() });
-        if (palmHistory.length > 15) palmHistory.shift();
-        if (palmHistory.length < 8 || swipeCooldown) return 0;
-
-        const recent = palmHistory.slice(-8);
-        const dx = recent[recent.length - 1].x - recent[0].x;
-        const dt = recent[recent.length - 1].t - recent[0].t;
-
-        if (Math.abs(dx) > 0.25 && dt < 400) {
-            swipeCooldown = true;
-            setTimeout(() => { swipeCooldown = false; palmHistory = []; }, 800);
-            return dx > 0 ? -1 : 1; // Mirrored: hand moves right = swipe left (prev page)
-        }
-        return 0;
-    }
-
-    // ===== ELEMENT HIT TESTING =====
-    function getElementAtPoint(x, y) {
-        // Get all selectable elements and paste zones
-        const elements = document.querySelectorAll('[data-item-id], [data-paste-zone]');
-        for (const el of elements) {
-            const rect = el.getBoundingClientRect();
-            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-                return el;
-            }
-        }
-        return null;
     }
 
     // ===== MAIN LOOP =====
@@ -1323,42 +1285,7 @@
             drawHandSkeleton(landmarks);
 
             const gesture = classifyGesture(landmarks);
-            const palm = getPalmCenter(landmarks);
-            const finger = getFingerTip(landmarks);
 
-            // Map finger position to screen coordinates
-            const bodyRect = appBody.getBoundingClientRect();
-            // Mirrored X
-            const screenX = (1 - finger.x) * bodyRect.width + bodyRect.left;
-            const screenY = finger.y * bodyRect.height + bodyRect.top;
-
-            // Update cursor
-            handCursor.style.left = screenX + 'px';
-            handCursor.style.top = screenY + 'px';
-            handCursor.classList.add('visible');
-
-            // Swipe detection (only when hand is open)
-            if (gesture === 'open' || gesture === 'partial') {
-                const swipeDir = detectSwipe(palm.x);
-                if (swipeDir !== 0) {
-                    setPage(currentPage + swipeDir);
-                    showToast(`Page ${currentPage + 1} of ${pageData.length}`);
-                }
-            }
-
-            // Hover detection
-            const hitEl = getElementAtPoint(screenX, screenY);
-            if (hoveredEl && hoveredEl !== hitEl) {
-                hoveredEl.classList.remove('hovered');
-            }
-            if (hitEl) {
-                hitEl.classList.add('hovered');
-                hoveredEl = hitEl;
-            } else {
-                hoveredEl = null;
-            }
-
-            // Gesture state machine
             if (gesture === lastGesture && gesture !== 'partial') {
                 gestureHoldFrames++;
             } else {
@@ -1371,60 +1298,28 @@
                 confirmedGesture = gesture;
 
                 if (gesture === 'closed' && prev === 'open') {
-                    // GRAB → COPY
-                    handCursor.classList.add('grabbing');
-                    handCursor.classList.remove('releasing');
-
-                    if (hoveredEl && hoveredEl.dataset.itemId) {
-                        doCopy(hoveredEl.dataset.itemId, screenX, screenY);
-                    } else if (selectedItemId) {
-                        doCopy(selectedItemId, screenX, screenY);
-                    } else {
-                        gestureBadge.className = 'gesture-badge copy';
-                        gestureBadge.textContent = 'Grab — select an item first';
-                    }
+                    // GRAB → COPY whatever is selected
+                    doCopy();
                 } else if (gesture === 'open' && prev === 'closed') {
-                    // RELEASE → PASTE
-                    handCursor.classList.remove('grabbing');
-                    handCursor.classList.add('releasing');
-                    setTimeout(() => handCursor.classList.remove('releasing'), 500);
-
-                    if (hoveredEl && hoveredEl.dataset.pasteZone !== undefined) {
-                        doPaste(hoveredEl, screenX, screenY);
-                    } else {
-                        gestureBadge.className = 'gesture-badge paste';
-                        gestureBadge.textContent = 'Release over drop zone';
-                    }
+                    // RELEASE → PASTE into current page's paste zone
+                    doPaste();
                 } else if (gesture === 'open') {
-                    handCursor.classList.remove('grabbing');
-                    gestureBadge.className = 'gesture-badge idle';
+                    gestureBadge.className = 'gesture-badge open';
                     gestureBadge.textContent = 'Hand open';
                 } else if (gesture === 'closed') {
-                    handCursor.classList.add('grabbing');
-                    gestureBadge.className = 'gesture-badge copy';
-                    gestureBadge.textContent = 'Holding';
+                    gestureBadge.className = 'gesture-badge closed';
+                    gestureBadge.textContent = 'Fist closed';
                 }
             }
-
-            // Update floating copy label position while grabbing
-            if (confirmedGesture === 'closed' && copiedItem) {
-                copyFloat.style.left = screenX + 'px';
-                copyFloat.style.top = screenY + 'px';
-            }
-
         } else {
             if (isTracking) {
                 isTracking = false;
                 statusDot.classList.remove('active');
                 statusLabel.classList.remove('active');
-                handCursor.classList.remove('visible', 'grabbing', 'releasing');
-                copyFloat.classList.remove('visible');
-                if (hoveredEl) { hoveredEl.classList.remove('hovered'); hoveredEl = null; }
                 gestureBadge.className = 'gesture-badge idle';
                 gestureBadge.textContent = 'Show hand';
                 confirmedGesture = 'none';
                 gestureHoldFrames = 0;
-                palmHistory = [];
             }
         }
 
@@ -1441,12 +1336,8 @@
                     if (perm.state === 'granted') clipboardPermGranted = true;
                 }
             } catch (e) {}
-
             if (!clipboardPermGranted) {
-                try {
-                    await navigator.clipboard.writeText('');
-                    clipboardPermGranted = true;
-                } catch (e) {}
+                try { await navigator.clipboard.writeText(''); clipboardPermGranted = true; } catch (e) {}
             }
 
             buildPages();
@@ -1460,16 +1351,16 @@
 
             await initHandTracking();
             detect();
-            showToast('Hand tracking active — point, grab, and swipe!');
+            showToast('Select items with your mouse, grab to copy!');
         } catch (e) {
             console.error(e);
-            showToast('Camera needed for hand tracking — using touch fallback');
+            showToast('Camera needed for gestures — use double-click to copy');
             buildPages();
             setPage(0);
         }
     }
 
-    // ===== TOUCH SWIPE FALLBACK =====
+    // ===== TOUCH SWIPE FOR PAGES =====
     let touchStartX = 0;
     desktop.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
     desktop.addEventListener('touchend', e => {
@@ -1477,7 +1368,6 @@
         if (Math.abs(dx) > 60) setPage(currentPage + (dx > 0 ? -1 : 1));
     }, { passive: true });
 
-    // Rebuild pages on resize
     window.addEventListener('resize', () => { buildPages(); setPage(currentPage); });
 </script>
 
