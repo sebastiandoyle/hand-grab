@@ -139,7 +139,6 @@
             box-shadow: 0 0 20px rgba(74, 222, 128, 0.15);
         }
 
-        /* Particle burst effect */
         .particles {
             position: absolute;
             top: 0; left: 0;
@@ -149,7 +148,6 @@
             z-index: 5;
         }
 
-        /* Floating image preview */
         .floating-image {
             position: absolute;
             z-index: 4;
@@ -168,7 +166,6 @@
             transform: scale(1);
         }
 
-        /* Toast notification */
         .toast {
             position: fixed;
             top: 80px;
@@ -190,33 +187,6 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* Mode selector */
-        .mode-selector {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .mode-btn {
-            padding: 6px 16px;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(255,255,255,0.05);
-            color: #aaa;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .mode-btn.active {
-            background: rgba(59, 130, 246, 0.2);
-            border-color: rgba(59, 130, 246, 0.5);
-            color: #60a5fa;
-        }
-
-        .mode-btn:hover { background: rgba(255,255,255,0.1); }
-
-        /* Energy ring effect around hand */
         .energy-ring {
             position: absolute;
             border-radius: 50%;
@@ -235,6 +205,48 @@
         .energy-ring.grabbed {
             border-color: rgba(74, 222, 128, 0.6);
             box-shadow: 0 0 25px rgba(74, 222, 128, 0.3), inset 0 0 25px rgba(74, 222, 128, 0.1);
+        }
+
+        /* Tap overlay for Safari clipboard fallback */
+        .tap-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .tap-overlay.show {
+            display: flex;
+        }
+
+        .tap-overlay .tap-label {
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            animation: tapPulse 1s ease-in-out infinite;
+        }
+
+        .tap-overlay.copy-action .tap-label {
+            background: rgba(59, 130, 246, 0.3);
+            border: 2px solid rgba(59, 130, 246, 0.6);
+            color: #60a5fa;
+        }
+
+        .tap-overlay.paste-action .tap-label {
+            background: rgba(74, 222, 128, 0.3);
+            border: 2px solid rgba(74, 222, 128, 0.6);
+            color: #4ade80;
+        }
+
+        @keyframes tapPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         /* Start screen */
@@ -298,22 +310,9 @@
             width: 140px;
         }
 
-        .instruction-card .icon {
-            font-size: 2rem;
-            margin-bottom: 8px;
-        }
-
-        .instruction-card .label {
-            font-size: 0.75rem;
-            color: #888;
-        }
-
-        .instruction-card .action {
-            font-size: 0.85rem;
-            color: #ccc;
-            font-weight: 500;
-            margin-top: 4px;
-        }
+        .instruction-card .icon { font-size: 2rem; margin-bottom: 8px; }
+        .instruction-card .label { font-size: 0.75rem; color: #888; }
+        .instruction-card .action { font-size: 0.85rem; color: #ccc; font-weight: 500; margin-top: 4px; }
 
         .huawei-note {
             margin-top: 20px;
@@ -340,10 +339,6 @@
 <header>
     <h1>Hand Grab</h1>
     <p>Telekinesis Copy & Paste across Apple devices</p>
-    <div class="mode-selector">
-        <button class="mode-btn active" data-mode="copy" id="copyModeBtn">Copy Device</button>
-        <button class="mode-btn" data-mode="paste" id="pasteModeBtn">Paste Device</button>
-    </div>
 </header>
 
 <div class="main">
@@ -354,7 +349,7 @@
             <div class="instruction-card">
                 <div class="icon">&#9995;</div>
                 <div class="action">Open Hand</div>
-                <div class="label">Hover / Select</div>
+                <div class="label">Ready / Paste</div>
             </div>
             <div class="instruction-card">
                 <div class="icon">&#9994;</div>
@@ -363,8 +358,8 @@
             </div>
             <div class="instruction-card">
                 <div class="icon">&#128400;</div>
-                <div class="action">Release</div>
-                <div class="label">Open = Paste</div>
+                <div class="action">Release Fist</div>
+                <div class="label">Drop = Paste</div>
             </div>
         </div>
         <button class="start-btn" id="startBtn">Start Camera</button>
@@ -379,6 +374,9 @@
         <div class="particles" id="particles"></div>
         <img id="floatingImage" class="floating-image" />
         <div class="energy-ring" id="energyRing"></div>
+        <div class="tap-overlay" id="tapOverlay">
+            <div class="tap-label" id="tapLabel">Tap to Copy</div>
+        </div>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -392,22 +390,21 @@
     <div class="gesture-state idle" id="gestureState">Show your hand</div>
 </div>
 
-<!-- The demo image we'll copy — a gradient generated on canvas -->
 <canvas id="demoImageCanvas" width="400" height="400" style="display:none"></canvas>
 
 <script type="module">
     import { HandLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs';
 
     // State
-    let mode = 'copy'; // 'copy' or 'paste'
     let handLandmarker = null;
     let isTracking = false;
-    let lastGesture = 'none'; // 'open', 'closed', 'none'
+    let lastGesture = 'none';
     let gestureHoldFrames = 0;
-    const GESTURE_THRESHOLD = 8; // frames to confirm gesture
+    const GESTURE_THRESHOLD = 8;
     let confirmedGesture = 'none';
-    let hasCopied = false;
     let demoImageBlob = null;
+    let clipboardPermGranted = false;
+    let pendingAction = null; // { type: 'copy'|'paste', x, y }
 
     // DOM
     const video = document.getElementById('video');
@@ -420,9 +417,9 @@
     const toastEl = document.getElementById('toast');
     const floatingImage = document.getElementById('floatingImage');
     const energyRing = document.getElementById('energyRing');
-    const copyModeBtn = document.getElementById('copyModeBtn');
-    const pasteModeBtn = document.getElementById('pasteModeBtn');
     const videoContainer = document.getElementById('videoContainer');
+    const tapOverlay = document.getElementById('tapOverlay');
+    const tapLabel = document.getElementById('tapLabel');
 
     // Generate demo image
     function generateDemoImage() {
@@ -455,30 +452,39 @@
 
     generateDemoImage();
 
-    // Mode switching
-    copyModeBtn.addEventListener('click', () => {
-        mode = 'copy';
-        copyModeBtn.classList.add('active');
-        pasteModeBtn.classList.remove('active');
-        hasCopied = false;
-        showToast('Copy mode — close fist to grab & copy');
-    });
+    // Request clipboard permission proactively
+    async function requestClipboardPermission() {
+        try {
+            // Try clipboard-write permission (Chrome)
+            if (navigator.permissions && navigator.permissions.query) {
+                const result = await navigator.permissions.query({ name: 'clipboard-write' });
+                if (result.state === 'granted') {
+                    clipboardPermGranted = true;
+                    return;
+                }
+            }
+        } catch (e) {
+            // Safari doesn't support clipboard-write permission query
+        }
 
-    pasteModeBtn.addEventListener('click', () => {
-        mode = 'paste';
-        pasteModeBtn.classList.add('active');
-        copyModeBtn.classList.remove('active');
-        showToast('Paste mode — open hand to release & paste');
-    });
+        // Do a test write during the user gesture (button click) to prime permissions
+        try {
+            const testBlob = new Blob(['test'], { type: 'text/plain' });
+            const item = new ClipboardItem({ 'text/plain': testBlob });
+            await navigator.clipboard.write([item]);
+            clipboardPermGranted = true;
+        } catch (e) {
+            // Will fall back to tap-to-confirm flow
+            console.log('Clipboard requires user gesture per action (Safari)');
+        }
+    }
 
-    // Toast
     function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
-    // Particles
     function spawnParticles(x, y, color) {
         const container = document.getElementById('particles');
         for (let i = 0; i < 12; i++) {
@@ -506,31 +512,25 @@
         }
     }
 
-    // Clipboard operations
-    async function copyImageToClipboard() {
-        if (!demoImageBlob) return false;
+    // Clipboard copy with fallback
+    async function doCopy(screenX, screenY) {
+        if (!demoImageBlob) return;
         try {
             const item = new ClipboardItem({ 'image/png': demoImageBlob });
             await navigator.clipboard.write([item]);
-            return true;
+            clipboardPermGranted = true;
+            onCopySuccess(screenX, screenY);
         } catch (e) {
-            console.error('Copy failed:', e);
-            // Fallback: try with a fresh blob
-            try {
-                const c = document.getElementById('demoImageCanvas');
-                const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-                const item = new ClipboardItem({ 'image/png': blob });
-                await navigator.clipboard.write([item]);
-                return true;
-            } catch (e2) {
-                console.error('Copy fallback failed:', e2);
-                showToast('Copy failed — tap the page first (browser security)');
-                return false;
-            }
+            console.warn('Direct copy failed, showing tap overlay:', e.message);
+            // Show tap-to-confirm overlay
+            pendingAction = { type: 'copy', x: screenX, y: screenY };
+            tapOverlay.className = 'tap-overlay show copy-action';
+            tapLabel.textContent = 'Tap to Copy';
         }
     }
 
-    async function pasteFromClipboard() {
+    // Clipboard paste with fallback
+    async function doPaste(screenX, screenY) {
         try {
             const items = await navigator.clipboard.read();
             for (const item of items) {
@@ -538,22 +538,74 @@
                     if (type.startsWith('image/')) {
                         const blob = await item.getType(type);
                         const url = URL.createObjectURL(blob);
-                        showPastedImage(url);
-                        return true;
+                        onPasteSuccess(screenX, screenY, url);
+                        return;
                     }
                 }
             }
             showToast('No image in clipboard');
-            return false;
         } catch (e) {
-            console.error('Paste failed:', e);
-            showToast('Paste failed — allow clipboard access');
-            return false;
+            console.warn('Direct paste failed, showing tap overlay:', e.message);
+            pendingAction = { type: 'paste', x: screenX, y: screenY };
+            tapOverlay.className = 'tap-overlay show paste-action';
+            tapLabel.textContent = 'Tap to Paste';
         }
     }
 
+    function onCopySuccess(x, y) {
+        gestureStateEl.className = 'gesture-state grabbing';
+        gestureStateEl.textContent = 'GRABBED — Copied!';
+        spawnParticles(x, y, '#3b82f6');
+        floatingImage.style.left = (x - 60) + 'px';
+        floatingImage.style.top = (y - 60) + 'px';
+        floatingImage.classList.add('visible');
+        showToast('Image copied! Open fist on another device to paste.');
+        setTimeout(() => floatingImage.classList.remove('visible'), 2000);
+    }
+
+    function onPasteSuccess(x, y, imageUrl) {
+        gestureStateEl.className = 'gesture-state releasing';
+        gestureStateEl.textContent = 'RELEASED — Pasted!';
+        spawnParticles(x, y, '#4ade80');
+        showPastedImage(imageUrl);
+        showToast('Image pasted from clipboard!');
+    }
+
+    // Tap overlay handler — executes the pending action with a real user gesture
+    tapOverlay.addEventListener('click', async () => {
+        if (!pendingAction) return;
+        const { type, x, y } = pendingAction;
+        tapOverlay.className = 'tap-overlay';
+        pendingAction = null;
+
+        if (type === 'copy') {
+            try {
+                const item = new ClipboardItem({ 'image/png': demoImageBlob });
+                await navigator.clipboard.write([item]);
+                onCopySuccess(x, y);
+            } catch (e) {
+                showToast('Copy failed — check browser clipboard settings');
+            }
+        } else {
+            try {
+                const items = await navigator.clipboard.read();
+                for (const item of items) {
+                    for (const t of item.types) {
+                        if (t.startsWith('image/')) {
+                            const blob = await item.getType(t);
+                            onPasteSuccess(x, y, URL.createObjectURL(blob));
+                            return;
+                        }
+                    }
+                }
+                showToast('No image in clipboard');
+            } catch (e) {
+                showToast('Paste failed — check browser clipboard settings');
+            }
+        }
+    });
+
     function showPastedImage(url) {
-        // Show pasted image as an overlay
         let img = document.getElementById('pastedPreview');
         if (!img) {
             img = document.createElement('img');
@@ -584,12 +636,11 @@
         }, 3000);
     }
 
-    // Hand detection
+    // Hand detection setup
     async function initHandTracking() {
         const vision = await FilesetResolver.forVisionTasks(
             'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
         );
-
         handLandmarker = await HandLandmarker.createFromOptions(vision, {
             baseOptions: {
                 modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
@@ -603,78 +654,45 @@
         });
     }
 
-    // Determine if hand is open or closed
     function classifyGesture(landmarks) {
-        // Finger tip and pip (proximal interphalangeal) landmarks
-        // Tips: 4(thumb), 8(index), 12(middle), 16(ring), 20(pinky)
-        // PIPs: 3(thumb), 6(index), 10(middle), 14(ring), 18(pinky)
         const tips = [8, 12, 16, 20];
         const pips = [6, 10, 14, 18];
-
         let closedFingers = 0;
 
         for (let i = 0; i < tips.length; i++) {
-            const tip = landmarks[tips[i]];
-            const pip = landmarks[pips[i]];
-            // If fingertip is below (greater y) pip joint, finger is curled
-            if (tip.y > pip.y) {
-                closedFingers++;
-            }
+            if (landmarks[tips[i]].y > landmarks[pips[i]].y) closedFingers++;
         }
 
-        // Check thumb separately — thumb tip x vs thumb ip x
         const thumbTip = landmarks[4];
         const thumbIp = landmarks[3];
-        const wrist = landmarks[0];
-        // Determine hand side by comparing index MCP to pinky MCP x
         const indexMcp = landmarks[5];
         const pinkyMcp = landmarks[17];
-        const isRightHand = indexMcp.x < pinkyMcp.x; // mirrored video
+        const isRightHand = indexMcp.x < pinkyMcp.x;
+        if (isRightHand ? thumbTip.x > thumbIp.x : thumbTip.x < thumbIp.x) closedFingers++;
 
-        if (isRightHand) {
-            if (thumbTip.x > thumbIp.x) closedFingers++;
-        } else {
-            if (thumbTip.x < thumbIp.x) closedFingers++;
-        }
-
-        // 4+ fingers curled = closed fist, 1 or fewer = open hand
         if (closedFingers >= 4) return 'closed';
         if (closedFingers <= 1) return 'open';
         return 'partial';
     }
 
-    // Get palm center for effects positioning
     function getPalmCenter(landmarks) {
-        // Average of wrist and MCP joints
         const indices = [0, 5, 9, 13, 17];
         let x = 0, y = 0;
-        for (const i of indices) {
-            x += landmarks[i].x;
-            y += landmarks[i].y;
-        }
+        for (const i of indices) { x += landmarks[i].x; y += landmarks[i].y; }
         return { x: x / indices.length, y: y / indices.length };
     }
 
-    // Draw hand skeleton
     function drawHand(landmarks) {
-        const w = overlay.width;
-        const h = overlay.height;
-
-        // Connections
+        const w = overlay.width, h = overlay.height;
         const connections = [
-            [0,1],[1,2],[2,3],[3,4],
-            [0,5],[5,6],[6,7],[7,8],
-            [5,9],[9,10],[10,11],[11,12],
-            [9,13],[13,14],[14,15],[15,16],
-            [13,17],[17,18],[18,19],[19,20],
-            [0,17]
+            [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
+            [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
+            [13,17],[17,18],[18,19],[19,20],[0,17]
         ];
 
-        const glowColor = confirmedGesture === 'closed' ? 'rgba(59, 130, 246, 0.8)' : 'rgba(74, 222, 128, 0.8)';
-        const dotColor = confirmedGesture === 'closed' ? '#3b82f6' : '#4ade80';
-
+        const isGrabbed = confirmedGesture === 'closed';
         ctx.lineWidth = 2;
-        ctx.strokeStyle = glowColor;
+        ctx.strokeStyle = isGrabbed ? 'rgba(59, 130, 246, 0.8)' : 'rgba(74, 222, 128, 0.8)';
 
         for (const [a, b] of connections) {
             ctx.beginPath();
@@ -683,16 +701,15 @@
             ctx.stroke();
         }
 
-        // Dots at landmarks
+        ctx.fillStyle = isGrabbed ? '#3b82f6' : '#4ade80';
         for (const lm of landmarks) {
             ctx.beginPath();
             ctx.arc(lm.x * w, lm.y * h, 4, 0, Math.PI * 2);
-            ctx.fillStyle = dotColor;
             ctx.fill();
         }
     }
 
-    // Main detection loop
+    // Main loop
     let lastTimestamp = -1;
 
     async function detect() {
@@ -702,10 +719,7 @@
         }
 
         const now = performance.now();
-        if (now === lastTimestamp) {
-            requestAnimationFrame(detect);
-            return;
-        }
+        if (now === lastTimestamp) { requestAnimationFrame(detect); return; }
         lastTimestamp = now;
 
         overlay.width = video.videoWidth;
@@ -727,11 +741,9 @@
             const gesture = classifyGesture(landmarks);
             const palm = getPalmCenter(landmarks);
             const containerRect = videoContainer.getBoundingClientRect();
-            // Mirror x for display (video is mirrored)
             const screenX = (1 - palm.x) * containerRect.width;
             const screenY = palm.y * containerRect.height;
 
-            // Update energy ring
             energyRing.style.width = '100px';
             energyRing.style.height = '100px';
             energyRing.style.left = (screenX - 50) + 'px';
@@ -749,57 +761,32 @@
                 const prevGesture = confirmedGesture;
                 confirmedGesture = gesture;
 
-                if (mode === 'copy') {
-                    if (gesture === 'closed' && prevGesture === 'open') {
-                        // GRAB = COPY
-                        gestureStateEl.className = 'gesture-state grabbing';
-                        gestureStateEl.textContent = 'GRABBED — Copied!';
-                        energyRing.classList.add('grabbed');
+                if (gesture === 'closed' && prevGesture === 'open') {
+                    // GRAB = COPY (open hand -> closed fist)
+                    energyRing.classList.add('grabbed');
+                    await doCopy(screenX, screenY);
 
-                        // Show floating image near hand
-                        floatingImage.style.left = (screenX - 60) + 'px';
-                        floatingImage.style.top = (screenY - 60) + 'px';
-                        floatingImage.classList.add('visible');
+                } else if (gesture === 'open' && prevGesture === 'closed') {
+                    // RELEASE = PASTE (closed fist -> open hand)
+                    energyRing.classList.remove('grabbed');
+                    await doPaste(screenX, screenY);
 
-                        spawnParticles(screenX, screenY, '#3b82f6');
+                } else if (gesture === 'open') {
+                    gestureStateEl.className = 'gesture-state idle';
+                    gestureStateEl.textContent = 'Hand open — close to grab';
+                    energyRing.classList.remove('grabbed');
 
-                        const success = await copyImageToClipboard();
-                        if (success) {
-                            showToast('Image copied to clipboard! Open on another device to paste.');
-                            hasCopied = true;
-                        }
-                    } else if (gesture === 'open') {
-                        gestureStateEl.className = 'gesture-state idle';
-                        gestureStateEl.textContent = 'Hand open — close to grab';
-                        energyRing.classList.remove('grabbed');
-                        floatingImage.classList.remove('visible');
-                    }
-                } else {
-                    // Paste mode
-                    if (gesture === 'open' && prevGesture === 'closed') {
-                        // RELEASE = PASTE
-                        gestureStateEl.className = 'gesture-state releasing';
-                        gestureStateEl.textContent = 'RELEASED — Pasting!';
-
-                        spawnParticles(screenX, screenY, '#4ade80');
-
-                        const success = await pasteFromClipboard();
-                        if (success) {
-                            showToast('Image pasted from clipboard!');
-                        }
-                    } else if (gesture === 'closed') {
-                        gestureStateEl.className = 'gesture-state grabbing';
-                        gestureStateEl.textContent = 'Holding — open hand to paste';
-                        energyRing.classList.add('grabbed');
-                    }
+                } else if (gesture === 'closed') {
+                    gestureStateEl.className = 'gesture-state grabbing';
+                    gestureStateEl.textContent = 'Fist closed — open to release';
+                    energyRing.classList.add('grabbed');
                 }
             }
         } else {
             if (isTracking) {
                 isTracking = false;
                 trackingStatus.classList.remove('active');
-                energyRing.classList.remove('active');
-                energyRing.classList.remove('grabbed');
+                energyRing.classList.remove('active', 'grabbed');
                 floatingImage.classList.remove('visible');
                 gestureStateEl.className = 'gesture-state idle';
                 gestureStateEl.textContent = 'Show your hand';
@@ -817,6 +804,9 @@
         startBtn.disabled = true;
 
         try {
+            // Request clipboard permission during this user gesture
+            await requestClipboardPermission();
+
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
             });
@@ -826,7 +816,7 @@
             await initHandTracking();
 
             startScreen.style.display = 'none';
-            showToast(mode === 'copy' ? 'Copy mode — close fist to grab' : 'Paste mode — open hand to release');
+            showToast('Close fist to copy, open fist to paste');
             detect();
         } catch (e) {
             console.error(e);
